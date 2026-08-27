@@ -26,3 +26,15 @@ D:\LIS股票投資系統\
 ## 怎麼跑
 
 每個階段都用 `python test_xxx.py` 單獨測試一個模組。全部跑通後再執行 `python main.py` 跑完整流程。
+
+## 雲端 dashboard
+
+程式碼在 GitHub，資料走 Secret Gist。買賣完把資料推上雲端：
+
+```
+python sync_to_gist.py            # 核心（持股／觀察清單／波段分數／Sylvie）
+python sync_to_gist.py --all      # 連勝率庫、F&G 歷史等一起
+python sync_to_gist.py --status   # 只看本機 vs 雲端差多少
+```
+
+不想打指令就雙擊 `同步雲端.bat`。設定與排錯看 `DEPLOY.md`。
