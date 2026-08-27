@@ -224,6 +224,26 @@ for 項 in 缺的:
     檢查(f"{項.key} 有 placeholder 不會 FileNotFoundError", 路徑.exists())
 檢查("有 placeholder 的項目確實被測到", bool(缺的))
 
+print("\n⑧ 升級情境：.env 同時留著舊的單檔 Gist ID")
+# 兩種都設 → 一定要走統一 Gist，否則本機推舊的、雲端讀新的，
+# portfolio 會永遠停在 --init 那份快照，--status 還會說「✅ 同步」
+os.environ["GIST_ID_PORTFOLIO"] = "舊的_portfolio_gist"
+os.environ["GIST_ID_SYLVIE"] = "舊的_sylvie_gist"
+檢查("portfolio 走統一 Gist，不走舊的",
+     sync_to_gist.目標Gist(清單模組.取項目("portfolio")) == 假GIST_ID,
+     sync_to_gist.目標Gist(清單模組.取項目("portfolio")))
+檢查("sylvie 走統一 Gist，不走舊的",
+     sync_to_gist.目標Gist(清單模組.取項目("sylvie")) == 假GIST_ID)
+
+# 還沒 --init 的舊使用者：沒有統一 Gist 才退回舊的
+原本 = sync_to_gist.DATA_GIST
+sync_to_gist.DATA_GIST = ""
+檢查("沒設 LIS_DATA_GIST_ID 時退回舊的單檔 Gist",
+     sync_to_gist.目標Gist(清單模組.取項目("portfolio")) == "舊的_portfolio_gist")
+檢查("沒有舊環境變數的項目就沒有去處（會被列為失敗）",
+     sync_to_gist.目標Gist(清單模組.取項目("positional")) == "")
+sync_to_gist.DATA_GIST = 原本
+
 # ══════════════════════════════════════════════════
 shutil.rmtree(本機根, ignore_errors=True)
 shutil.rmtree(雲端根, ignore_errors=True)

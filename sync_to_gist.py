@@ -19,7 +19,7 @@ Streamlit Cloud 的 streamlit_app.py 再從同一個 Gist 抓下來。
   GITHUB_TOKEN=ghp_xxx        Personal Access Token，scope 只需要 gist
   LIS_DATA_GIST_ID=abc123     所有資料檔共用的 Secret Gist（--init 會幫你建）
 
-  # 舊版「一個檔一個 Gist」仍相容，有設就優先用：
+  # 舊版「一個檔一個 Gist」仍相容，只在沒設 LIS_DATA_GIST_ID 時才用：
   GIST_ID_PORTFOLIO=...
   GIST_ID_SYLVIE=...
 """
@@ -135,12 +135,18 @@ def 讀取本機(項) -> tuple[str | None, str]:
 
 
 def 目標Gist(項) -> str:
-    """舊版單檔 Gist 有設就用舊的，否則進共用資料 Gist"""
+    """
+    統一資料 Gist 優先；舊版「一個檔一個 Gist」只在還沒設 LIS_DATA_GIST_ID 時當退路。
+
+    升級時 .env 裡兩種都有是常態（舊的 GIST_ID_PORTFOLIO 還在，--init 又加了
+    LIS_DATA_GIST_ID）。這時若還推舊 Gist，雲端讀的卻是統一 Gist，portfolio
+    就會永遠停在 --init 當下那份快照，而 --status 還會說「✅ 同步」。
+    """
+    if DATA_GIST:
+        return DATA_GIST
     if 項.舊環境變數:
-        舊 = os.getenv(項.舊環境變數, "").strip()
-        if 舊:
-            return 舊
-    return DATA_GIST
+        return os.getenv(項.舊環境變數, "").strip()
+    return ""
 
 
 # ══════════════════════════════════════════════════
